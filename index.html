@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>UAE Rent — فتح العقار</title>
+  <style>
+    :root {
+      --navy: #0b2545;
+      --emerald: #059669;
+      --bg: #f7f9fc;
+      --surface: #ffffff;
+      --text: #0b2545;
+      --muted: #5b6b7f;
+      --border: #e3e8ef;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e1726;
+        --surface: #16213a;
+        --text: #e6ecf5;
+        --muted: #9aa8bc;
+        --border: #2a3a57;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { margin: 6px 0; color: var(--muted); line-height: 1.6; }
+    .btn {
+      display: block;
+      margin: 20px 0 8px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--emerald);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      text-decoration: none;
+    }
+    .btn[hidden], .error[hidden] { display: none; }
+    .error { color: #b91c1c; font-weight: 700; }
+    .en { direction: ltr; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">🏠</div>
+    <h1>UAE Rent</h1>
+    <p id="status">جارٍ فتح العقار في التطبيق…</p>
+    <p class="error" id="error" hidden>رابط غير صالح</p>
+    <a class="btn" id="open" href="#" hidden>افتح العقار في التطبيق</a>
+    <p>إذا لم يفتح التطبيق، تأكد من تثبيت تطبيق UAE Rent</p>
+    <p class="en">If the app doesn't open, make sure the UAE Rent app is installed.</p>
+  </main>
+  <script>
+    (function () {
+      // Android application id of the app (android/app/build.gradle.kts).
+      var PACKAGE = 'ae.aqar.aqar_uae';
+      var params = new URLSearchParams(window.location.search);
+      var id = params.get('id') || '';
+      var statusEl = document.getElementById('status');
+      var errorEl = document.getElementById('error');
+      var openEl = document.getElementById('open');
+
+      if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) {
+        statusEl.hidden = true;
+        errorEl.hidden = false;
+        return;
+      }
+
+      var safeId = encodeURIComponent(id);
+      var appUrl = 'uaerent://property/' + safeId;
+      openEl.href = appUrl;
+      openEl.hidden = false;
+
+      if (/android/i.test(navigator.userAgent)) {
+        window.location.replace(
+          'intent://property/' + safeId + '#Intent;scheme=uaerent;package=' + PACKAGE + ';end'
+        );
+      }
+    })();
+  </script>
+</body>
+</html>
