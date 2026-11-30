@@ -70,6 +70,13 @@
       font-size: 16px;
       text-decoration: none;
     }
+    .btn-secondary {
+      margin-top: 0;
+      background: transparent;
+      color: var(--emerald);
+      border: 2px solid var(--emerald);
+    }
+    .en a { color: var(--emerald); }
     .btn[hidden], .error[hidden] { display: none; }
     .error { color: #b91c1c; font-weight: 700; }
     .en { direction: ltr; font-size: 13px; }
@@ -82,8 +89,13 @@
     <p id="status">جارٍ فتح العقار في التطبيق…</p>
     <p class="error" id="error" hidden>رابط غير صالح</p>
     <a class="btn" id="open" href="#" hidden>افتح العقار في التطبيق</a>
+    <a class="btn btn-secondary" id="download"
+       href="https://github.com/abdullaalwahairi/uae-rent-links/releases/latest/download/uae-rent-latest.apk">
+      ⬇️ حمّل تطبيق UAE Rent
+    </a>
     <p>إذا لم يفتح التطبيق، تأكد من تثبيت تطبيق UAE Rent</p>
-    <p class="en">If the app doesn't open, make sure the UAE Rent app is installed.</p>
+    <p class="en">If the app doesn't open, make sure the UAE Rent app is installed.
+      <a href="https://github.com/abdullaalwahairi/uae-rent-links/releases/latest/download/uae-rent-latest.apk">Download the app (APK)</a>.</p>
   </main>
   <script>
     (function () {
@@ -106,9 +118,18 @@
       openEl.href = appUrl;
       openEl.hidden = false;
 
-      if (/android/i.test(navigator.userAgent)) {
+      // People who have the app: open it via an Android intent. If it isn't
+      // installed, Chrome loads S.browser_fallback_url — this same page with
+      // fallback=1, which shows the buttons instead of redirecting again (no loop).
+      var isFallback = params.get('fallback') === '1';
+      if (isFallback) {
+        statusEl.textContent = 'لم يتم العثور على التطبيق على هذا الجهاز. حمّله ثم افتح الرابط مرة أخرى.';
+      } else if (/android/i.test(navigator.userAgent)) {
+        var fallback = window.location.origin + window.location.pathname + '?id=' + safeId + '&fallback=1';
         window.location.replace(
-          'intent://property/' + safeId + '#Intent;scheme=uaerent;package=' + PACKAGE + ';end'
+          'intent://property/' + safeId +
+            '#Intent;scheme=uaerent;package=' + PACKAGE +
+            ';S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end'
         );
       }
     })();
